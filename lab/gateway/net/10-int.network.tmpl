@@ -1,0 +1,8 @@
+# systemd-networkd - interface phia INT-NET cua Gateway (render tu lab.env).
+[Match]
+Name=${GW_IF_INT}
+
+[Network]
+Address=${GW_INT_IP}/${INT_PREFIX}
+IPForward=yes
+# Khong gan gateway mac dinh o day; Gateway dinh tuyen giua hai segment noi bo.

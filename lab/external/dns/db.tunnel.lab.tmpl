@@ -1,0 +1,16 @@
+; db.${TUNNEL_ZONE} - zone authoritative cua ben nhan (render tu lab.env).
+; Du lieu exfil nam trong NHAN truy van (<data-chunk>.${TUNNEL_ZONE}); NS chi can
+; tra loi de truy van thanh cong va GHI LOG. Tai dung tu query.log (reconstruct_dns.py).
+$TTL 60
+@   IN  SOA ns.${TUNNEL_ZONE}. admin.${TUNNEL_ZONE}. (
+        2026120300 ; serial
+        3600       ; refresh
+        600        ; retry
+        86400      ; expire
+        60 )       ; minimum
+@       IN  NS  ns.${TUNNEL_ZONE}.
+ns      IN  A   ${EXT_IP}
+@       IN  A   ${EXT_IP}
+; Wildcard: moi nhan con deu phan giai (bản ghi A baseline, TXT evasion) -> khong NXDOMAIN.
+*       IN  A   ${EXT_IP}
+*       IN  TXT "ok"

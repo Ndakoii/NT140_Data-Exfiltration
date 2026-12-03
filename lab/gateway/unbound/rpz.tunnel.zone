@@ -1,0 +1,7 @@
+; Zone RPZ mac dinh (che do block). set-mode.sh se ghi de file nay khi doi che do.
+; block: tunnel.lab va moi nhan con -> NXDOMAIN (CNAME .).
+$TTL 60
+@ IN SOA localhost. root.localhost. ( 2026120300 3600 600 86400 60 )
+@ IN NS localhost.
+tunnel.lab      CNAME .
+*.tunnel.lab    CNAME .

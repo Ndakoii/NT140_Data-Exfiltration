@@ -10,7 +10,7 @@ Phương pháp này phục vụ **Đề tài 06 – Nghiên cứu và giả lậ
 
 Đây là các bài thử nghiệm giới hạn trong mạng VirtualBox cô lập, không phải hướng dẫn triển khai trên hệ thống thật. Chỉ sử dụng dữ liệu tổng hợp và dịch vụ do nhóm kiểm soát. Không gửi traffic đến Internet, resolver công cộng, máy chủ hoặc zone của bên thứ ba; không dùng dữ liệu thật, thông tin đăng nhập thật, kỹ thuật ẩn mình, né tránh giám sát hay vượt chính sách.
 
-Các IP trong [tài liệu kiến trúc](architecture.md) là đề xuất, chưa được xác nhận. Trước mỗi lần chạy, cần xác nhận máy gửi/nhận, route hai chiều, dịch vụ đích, interface capture và tính cô lập của lab. Không thực hiện thử nghiệm nếu chưa xác định rõ đích đến và điểm thu thập.
+Các IP được triển khai cụ thể trong [`lab/lab.env`](../lab/lab.env) và [network-plan.md](network-plan.md); cấu hình áp bằng script tự động ([`lab/`](../lab/)). Trước mỗi lần chạy vẫn xác nhận máy gửi/nhận, route hai chiều, dịch vụ đích, interface capture và tính cô lập của lab (chạy `bash scripts/verify.sh <máy>`). Không thực hiện thử nghiệm nếu chưa xác định rõ đích đến và điểm thu thập.
 
 ## 2. Dữ liệu đầu vào và điều kiện so sánh
 

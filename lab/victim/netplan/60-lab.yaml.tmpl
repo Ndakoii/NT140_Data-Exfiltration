@@ -1,0 +1,12 @@
+network:
+  version: 2
+  ethernets:
+    ${VICTIM_IF}:
+      dhcp4: false
+      addresses: [${VICTIM_IP}/${INT_PREFIX}]
+      routes:
+        - to: default
+          via: ${VICTIM_GW}
+      nameservers:
+        # DNS duy nhat = resolver noi bo tren Gateway (buoc DNS di hai chang).
+        addresses: [${RESOLVER_IP}]

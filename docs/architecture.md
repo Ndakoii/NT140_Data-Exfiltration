@@ -4,7 +4,10 @@
 
 Kiến trúc dưới đây phục vụ **Đề tài 06 – Nghiên cứu và giả lập các kỹ thuật Data Exfiltration qua Network**, giới hạn ở HTTP POST-based Exfiltration, DNS Tunneling-based Exfiltration và FTP Upload-based Exfiltration trong lab được kiểm soát.
 
-Sơ đồ, địa chỉ và cách định tuyến là **đề xuất**, không phải cấu hình đã triển khai hay xác minh. Cần xác nhận mạng VirtualBox, adapter, route, firewall và phạm vi capture trước khi thử nghiệm. Không thay đổi cấu hình mạng của Windows Host trong tài liệu này.
+Sơ đồ, địa chỉ và cách định tuyến đã được **triển khai bằng script tự động** trong
+[`lab/`](../lab/) (xem giá trị cụ thể ở [network-plan.md](network-plan.md)). Tài liệu này
+mô tả thiết kế; mỗi máy vẫn cần xác nhận tên adapter/interface thực tế (`ip -br a`) rồi
+ghi đè qua `lab/lab.local.env` nếu khác. Không thay đổi cấu hình mạng của Windows Host.
 
 ## 2. Sơ đồ logic và luồng dữ liệu
 

@@ -1,0 +1,16 @@
+[Unit]
+Description=Exfil Lab HTTP Receiver (External Server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HTTP_RECEIVER_PORT=${HTTP_RECEIVER_PORT}
+Environment=EXFIL_HTTP_DIR=/var/lib/exfil-lab/http
+Environment=EXFIL_HTTP_LOG=/var/log/exfil-lab/http-receiver.log
+ExecStart=/usr/bin/python3 /opt/exfil-lab/receiver.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

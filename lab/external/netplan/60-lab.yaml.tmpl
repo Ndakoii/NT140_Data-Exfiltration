@@ -1,0 +1,9 @@
+network:
+  version: 2
+  ethernets:
+    ${EXT_IF}:
+      dhcp4: false
+      addresses: [${EXT_IP}/${EXT_PREFIX}]
+      routes:
+        - to: ${INT_NET}
+          via: ${EXT_GW}

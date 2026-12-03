@@ -1,0 +1,23 @@
+# Unbound - resolver noi bo cua lab (render tu lab.env).
+# Victim CHI duoc hoi resolver nay (iptables chan DNS gui thang o che do block).
+server:
+    interface: ${GW_INT_IP}
+    port: 53
+    do-ip6: no
+    access-control: 0.0.0.0/0 refuse
+    access-control: 127.0.0.0/8 allow
+    access-control: ${INT_NET} allow
+    # Rate-limit theo client (truy van/giay) - chong truy van tunneling don dap.
+    ip-ratelimit: ${DNS_RATE_LIMIT}
+    ratelimit: ${DNS_RATE_LIMIT}
+    # Ghi log truy van de Zeek/Suricata va script entropy doc duoc.
+    log-queries: yes
+    verbosity: 1
+    hide-identity: yes
+    hide-version: yes
+
+# Zone tunneling duoc forward toi Authoritative NS tren External Server.
+# O che do block, RPZ (rpz.conf) chan truoc khi toi day -> NXDOMAIN.
+stub-zone:
+    name: "${TUNNEL_ZONE}"
+    stub-addr: ${EXT_IP}

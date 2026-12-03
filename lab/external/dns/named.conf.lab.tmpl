@@ -1,0 +1,17 @@
+// named.conf.lab - Authoritative NS cho zone tunneling cua lab (render tu lab.env).
+logging {
+    channel query_log {
+        file "/var/log/named/query.log" versions 3 size 50m;
+        severity info;
+        print-time yes;
+    };
+    category queries { query_log; };
+};
+
+// Luu y: khong khai bao lai khoi options{} o day (da co trong named.conf.options,
+// chi duoc phep xuat hien mot lan). Neu can, dat recursion no; trong file do.
+
+zone "${TUNNEL_ZONE}" {
+    type master;
+    file "/etc/bind/db.${TUNNEL_ZONE}";
+};

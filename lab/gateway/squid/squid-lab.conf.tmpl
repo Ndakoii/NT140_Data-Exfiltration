@@ -1,0 +1,27 @@
+# Squid - HTTP forward proxy cua lab (render tu lab.env).
+# Victim bat buoc di qua proxy nay o che do block (http_proxy=${GW_INT_IP}:${SQUID_PORT}).
+# Hai bien phap: gioi han kich thuoc body POST + whitelist domain.
+
+http_port ${SQUID_PORT}
+
+# --- Nguon duoc phep dung proxy: chi INT-NET ---
+acl lab_src src ${INT_NET}
+
+# --- Whitelist domain nghiep vu (file sinh boi apply.sh tu WHITELIST_DOMAINS) ---
+acl lab_whitelist dstdomain "/etc/squid/whitelist-domains.acl"
+
+# --- Gioi han kich thuoc moi request (chong exfil body lon) ---
+# ${SQUID_MAX_BODY_KB} KB. Vuot nguong -> 413, chan ngay tai proxy (khong chi log).
+request_body_max_size ${SQUID_MAX_BODY_KB} KB
+
+# --- Chinh sach truy cap ---
+http_access deny !lab_src
+http_access allow lab_src lab_whitelist
+http_access deny all
+
+# Khong giau gi - de phan tich de hon trong lab.
+via on
+forwarded_for on
+# Giam nhieu cache cho phep do luong chinh xac.
+cache deny all
+access_log /var/log/squid/access.log squid

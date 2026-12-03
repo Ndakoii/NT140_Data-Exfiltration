@@ -1,0 +1,7 @@
+# systemd-networkd - interface phia EXT-NET cua Gateway (render tu lab.env).
+[Match]
+Name=${GW_IF_EXT}
+
+[Network]
+Address=${GW_EXT_IP}/${EXT_PREFIX}
+IPForward=yes

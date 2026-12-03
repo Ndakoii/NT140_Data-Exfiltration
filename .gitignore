@@ -225,9 +225,11 @@ __marimo__/
 secrets/
 *.secret
 
-# Packet captures and VirtualBox disk images
+# Packet captures (dữ liệu gốc mỗi kịch bản - KHÔNG commit, tái tạo bằng lab)
 *.pcap
 *.pcapng
+
+# VirtualBox disk images
 *.vdi
 *.vmdk
 *.vhd
