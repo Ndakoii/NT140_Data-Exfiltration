@@ -1,0 +1,18 @@
+# ============================================================================
+# dns.rules - Luat Suricata cho KENH 2 (DNS Tunneling) - NT140 De tai 06.
+# Chu so huu: A (nguoi phu trach kenh DNS). Deploy: /etc/suricata/rules/dns.rules
+# Nguon theo luat o INT-NET nen track by_src = dung may Victim bi xam nhap.
+# Dai SID danh rieng cho DNS: 1000001-1000009.
+# ============================================================================
+
+# Luat minh hoa trong bao cao (PHAN 4 - KENH 2): truy van don dap tu mot nguon.
+alert dns any any -> any any (msg:"Lab - Possible DNS Tunneling"; \
+    dns.query; dsize:>50; \
+    threshold: type threshold, track by_src, count 20, seconds 60; \
+    sid:1000001; rev:1;)
+
+# Ten truy van qua dai (dac trung do dai) - bo sung cho rule tren.
+alert dns any any -> any any (msg:"Lab - DNS query name qua dai"; \
+    dns.query; content:"."; isdataat:100; \
+    threshold: type limit, track by_src, count 1, seconds 10; \
+    sid:1000002; rev:1;)

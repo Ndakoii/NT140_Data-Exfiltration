@@ -10,7 +10,7 @@ EXT-NET (`10.10.20.0/24`). Mọi gói giữa Victim và External đều đi qua 
 | iptables | Egress filtering, chặn DNS/HTTP gửi thẳng | FTP, DNS, HTTP |
 | Unbound + RPZ | Resolver nội bộ bắt buộc, rate-limit, NXDOMAIN ngoài whitelist | DNS Tunneling |
 | Squid | HTTP forward proxy: giới hạn body + whitelist domain | HTTP POST |
-| Suricata | NIDS theo luật (`suricata/lab.rules`) | cả ba |
+| Suricata | NIDS theo luật (`suricata/dns.rules` + `http-ftp.rules`) | cả ba |
 | Zeek | Log conn/dns/http/ftp (`zeek/local.zeek`) | cả ba |
 | tcpdump | Bắt gói ra pcap (`capture.sh`) | cả ba |
 
@@ -22,11 +22,13 @@ sudo bash lab/gateway/install.sh configure    # giai đoạn B (offline)
 sudo bash lab/gateway/apply.sh
 ```
 
-`apply.sh` để Suricata nhận `lab.rules` cần có dòng sau trong
+Luật tách theo kênh để hai người làm độc lập: `dns.rules` (phụ trách kênh DNS) và
+`http-ftp.rules` (phụ trách kênh HTTP + FTP). Để Suricata nhận, thêm vào
 `/etc/suricata/suricata.yaml` (mục `rule-files:`):
 ```yaml
 rule-files:
-  - lab.rules
+  - dns.rules
+  - http-ftp.rules
 ```
 
 ## Chuyển chế độ thí nghiệm

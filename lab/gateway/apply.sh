@@ -55,11 +55,15 @@ else
 fi
 
 # --- 5. Suricata: NIDS theo luat -------------------------------------------
-log "[suricata] luat phat hien cho lab"
-install -D -m 0644 "$HERE/suricata/lab.rules" /etc/suricata/rules/lab.rules
-if ! grep -q 'lab.rules' /etc/suricata/suricata.yaml 2>/dev/null; then
-  warn "them 'lab.rules' vao muc rule-files trong /etc/suricata/suricata.yaml (xem README)."
-fi
+# Luat tach theo kenh de hai nguoi lam doc lap: dns.rules (A), http-ftp.rules (B).
+log "[suricata] luat phat hien cho lab (dns.rules + http-ftp.rules)"
+install -D -m 0644 "$HERE/suricata/dns.rules"      /etc/suricata/rules/dns.rules
+install -D -m 0644 "$HERE/suricata/http-ftp.rules" /etc/suricata/rules/http-ftp.rules
+for rf in dns.rules http-ftp.rules; do
+  if ! grep -q "$rf" /etc/suricata/suricata.yaml 2>/dev/null; then
+    warn "them '$rf' vao muc rule-files trong /etc/suricata/suricata.yaml (xem README)."
+  fi
+done
 suricata -T -c /etc/suricata/suricata.yaml >/dev/null 2>&1 || warn "suricata -T canh bao - kiem tra cau hinh"
 systemctl enable suricata >/dev/null 2>&1 || true
 
