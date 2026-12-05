@@ -136,7 +136,8 @@ Unbound · Squid · vsftpd · BIND9 · tcpdump · Wireshark/tshark · Zeek · Su
 
 - [Đề cương dự án](docs/proposal.md) · [Kiến trúc](docs/architecture.md) ·
   [Phương pháp](docs/methodology.md) · [Sơ đồ mạng](docs/network-plan.md)
-- [Phân công nhóm](docs/phan-cong.md) · [Mẫu tổng hợp phát hiện](results/findings.md)
+- [Phân công nhóm](docs/phan-cong.md) · [Hướng dẫn làm bài & thu minh chứng](docs/huong-dan-lam-bai.md)
+- [Mẫu tổng hợp phát hiện](results/findings.md)
 
 ## 9. Nguyên tắc an toàn
 

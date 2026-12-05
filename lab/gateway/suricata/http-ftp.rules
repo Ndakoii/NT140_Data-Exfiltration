@@ -1,6 +1,6 @@
 # ============================================================================
 # http-ftp.rules - Luat Suricata cho KENH 1 (HTTP POST) va KENH 3 (FTP Upload).
-# NT140 De tai 06. Chu so huu: B (nguoi phu trach hai kenh nay).
+# NT140 De tai 06. Chu so huu: A - Nguyen Dinh Anh Khoi (kenh HTTP + FTP).
 # Deploy: /etc/suricata/rules/http-ftp.rules
 # Nguon theo luat o INT-NET nen track by_src = dung may Victim bi xam nhap.
 # Dai SID: HTTP 1000010-1000019, FTP 1000020-1000029.

@@ -55,7 +55,7 @@ else
 fi
 
 # --- 5. Suricata: NIDS theo luat -------------------------------------------
-# Luat tach theo kenh de hai nguoi lam doc lap: dns.rules (A), http-ftp.rules (B).
+# Luat tach theo kenh de hai nguoi lam doc lap: dns.rules (Minh Khoi), http-ftp.rules (Anh Khoi).
 log "[suricata] luat phat hien cho lab (dns.rules + http-ftp.rules)"
 install -D -m 0644 "$HERE/suricata/dns.rules"      /etc/suricata/rules/dns.rules
 install -D -m 0644 "$HERE/suricata/http-ftp.rules" /etc/suricata/rules/http-ftp.rules

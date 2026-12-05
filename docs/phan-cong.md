@@ -6,8 +6,8 @@ chỉnh sửa song song, không chờ nhau.
 
 | Thành viên | Kênh phụ trách |
 |---|---|
-| **A — Nguyễn Đình Anh Khôi** (24520862) | DNS Tunneling |
-| **B — Trần Minh Khôi** (24520871) | HTTP POST + FTP Upload |
+| **A — Nguyễn Đình Anh Khôi** (24520862) | HTTP POST + FTP Upload |
+| **B — Trần Minh Khôi** (24520871) | DNS Tunneling |
 
 Cân khối lượng: kênh DNS phức tạp hơn (hai chặng resolver, RPZ, mã hoá nhãn, tái
 dựng, entropy) nên một mình ≈ hai kênh HTTP + FTP cộng lại. Vai A ↔ B đổi được.
@@ -20,19 +20,19 @@ dựng, entropy) nên một mình ≈ hai kênh HTTP + FTP cộng lại. Vai A �
 
 ## Sở hữu tập tin (mỗi tập chỉ một người sửa chính)
 
-### A — kênh DNS
-- `exfil/dns/run_dns_exfil.py`
-- `lab/gateway/unbound/` (Unbound resolver + RPZ)
-- `lab/external/dns/` (BIND9 zone `tunnel.lab` + `reconstruct_dns.py`)
-- `lab/gateway/suricata/dns.rules` (SID 1000001–1000009)
-- `playbooks/dns.md`
-
-### B — kênh HTTP + FTP
+### A — kênh HTTP + FTP (Nguyễn Đình Anh Khôi)
 - `exfil/http/run_http_exfil.py`, `exfil/ftp/run_ftp_exfil.py`
 - `lab/gateway/squid/` (Squid forward proxy)
 - `lab/external/http-receiver/`, `lab/external/ftp/` (vsftpd + tài khoản FTP lab)
 - `lab/gateway/suricata/http-ftp.rules` (SID 1000010–1000029)
 - `playbooks/http.md`, `playbooks/ftp.md`
+
+### B — kênh DNS (Trần Minh Khôi)
+- `exfil/dns/run_dns_exfil.py`
+- `lab/gateway/unbound/` (Unbound resolver + RPZ)
+- `lab/external/dns/` (BIND9 zone `tunnel.lab` + `reconstruct_dns.py`)
+- `lab/gateway/suricata/dns.rules` (SID 1000001–1000009)
+- `playbooks/dns.md`
 
 ### Hạ tầng chung — ĐÓNG BĂNG sau Giai đoạn 1
 Đã viết sẵn đủ cho cả 3 kênh, bình thường không cần sửa khi làm kênh của mình. Ai
@@ -54,28 +54,30 @@ cần đổi thì mở PR cho người kia review trước:
   bằng chứng vào `results/evidence/`.
 
 ### Giai đoạn 2 — Hoàn thiện kênh (song song, độc lập)
-- **A:** chạy được kênh DNS cả hai biến thể *baseline/evasion*; RPZ chặn đúng ở
-  chế độ block; `reconstruct_dns.py` tái dựng khớp SHA-256; tinh chỉnh `dns.rules`.
-- **B:** chạy được HTTP (body/header/cookie, tự rẽ qua Squid khi bị chặn) và FTP
-  (STOR, Passive) cả hai biến thể; receiver/vsftpd nhận và khớp SHA-256; tinh chỉnh
-  `http-ftp.rules`.
+- **A:** chạy được HTTP (body/header/cookie, tự rẽ qua Squid khi bị chặn) và FTP
+  (STOR, Passive) cả hai biến thể *baseline/evasion*; receiver/vsftpd nhận và khớp
+  SHA-256; tinh chỉnh `http-ftp.rules`.
+- **B:** chạy được kênh DNS cả hai biến thể; RPZ chặn đúng ở chế độ block;
+  `reconstruct_dns.py` tái dựng khớp SHA-256; tinh chỉnh `dns.rules`.
 - Mỗi người bám `playbooks/<kênh>.md` của mình.
 
 ### Giai đoạn 3 — Thực nghiệm 12 cấu hình (điểm tích hợp duy nhất)
 Cần cả ba kênh chạy được trên cùng một lab. Ngồi chung một buổi:
 - `sudo bash scripts/run-matrix.sh --runs 5` (3 kênh × 2 biến thể × 2 cấu hình).
 - `python3 analysis/scripts/compute_metrics.py /var/log/exfil-lab/pcap/*.pcap --csv analysis/metrics/all.csv`.
-- A phân tích cột DNS (entropy, độ dài); B phân tích HTTP/FTP (tần suất, khối lượng).
+- A phân tích cột HTTP/FTP (tần suất, khối lượng); B phân tích cột DNS (entropy, độ dài).
 
 ### Giai đoạn 4 — Báo cáo & slide
-- **A:** Phần lý thuyết DNS, cơ chế kênh DNS, biện pháp RPZ/entropy, bảng số liệu DNS.
-- **B:** Cơ chế kênh HTTP & FTP, biện pháp Squid/iptables, bảng số liệu HTTP/FTP.
+- **A:** Cơ chế kênh HTTP & FTP, biện pháp Squid/iptables, bảng số liệu HTTP/FTP.
+- **B:** Phần lý thuyết DNS, cơ chế kênh DNS, biện pháp RPZ/entropy, bảng số liệu DNS.
 - **Cả hai:** tổng quan Data Exfiltration, mô hình lab, kết luận, hạn chế.
 
 ---
 
 ## Quy ước Git
-- Nhánh riêng: A dùng `dns/...`, B dùng `http-ftp/...`; mỗi PR người kia review.
-- Commit gắn tiền tố kênh, ví dụ `[DNS] ...`, `[HTTP] ...`, `[FTP] ...`.
+- Nhánh riêng: A dùng `http-ftp/...`, B dùng `dns/...`; mỗi PR người kia review.
+- Commit gắn tiền tố kênh, ví dụ `[HTTP] ...`, `[FTP] ...`, `[DNS] ...`.
 - Không commit pcap thô, `exfil/data/`, hay `lab.local.env` (đã `.gitignore`).
 - Sửa tập tin hạ tầng chung thì báo người kia trước khi merge.
+
+> Cách chạy từng bước và thu thập minh chứng: xem [huong-dan-lam-bai.md](huong-dan-lam-bai.md).

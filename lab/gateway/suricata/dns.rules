@@ -1,6 +1,6 @@
 # ============================================================================
 # dns.rules - Luat Suricata cho KENH 2 (DNS Tunneling) - NT140 De tai 06.
-# Chu so huu: A (nguoi phu trach kenh DNS). Deploy: /etc/suricata/rules/dns.rules
+# Chu so huu: B - Tran Minh Khoi (kenh DNS). Deploy: /etc/suricata/rules/dns.rules
 # Nguon theo luat o INT-NET nen track by_src = dung may Victim bi xam nhap.
 # Dai SID danh rieng cho DNS: 1000001-1000009.
 # ============================================================================
