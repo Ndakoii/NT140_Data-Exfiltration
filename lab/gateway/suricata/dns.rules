@@ -11,8 +11,18 @@ alert dns any any -> any any (msg:"Lab - Possible DNS Tunneling"; \
     threshold: type threshold, track by_src, count 20, seconds 60; \
     sid:1000001; rev:1;)
 
-# Ten truy van qua dai (dac trung do dai) - bo sung cho rule tren.
-alert dns any any -> any any (msg:"Lab - DNS query name qua dai"; \
-    dns.query; content:"."; isdataat:100; \
+# Ten truy van dai bat thuong (dac trung do dai).
+# LUU Y: qname cua lab la <seq>.<chunk<=50>.<session>.tunnel.lab ~76 byte (toi da
+# ~88B ke ca label_len=63) nen nguong cu isdataat:100 KHONG BAO GIO fire. Dung
+# dsize cua goi DNS voi nguong 60 cho khop traffic that. Verify: suricata -T + pcap.
+alert dns any any -> any any (msg:"Lab - DNS query name dai bat thuong"; \
+    dns.query; dsize:>60; \
     threshold: type limit, track by_src, count 1, seconds 10; \
-    sid:1000002; rev:1;)
+    sid:1000002; rev:2;)
+
+# Tan suat CAO tu mot nguon - tang do tin cay cho 1000001 (phan biet true/false
+# positive: 1000001 = nghi van, 1000003 = nghi van cao).
+alert dns any any -> any any (msg:"Lab - DNS tunneling nghi van CAO (tan suat lon)"; \
+    dns.query; dsize:>60; \
+    threshold: type threshold, track by_src, count 60, seconds 60; \
+    sid:1000003; rev:1;)
