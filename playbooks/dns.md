@@ -27,7 +27,10 @@ bash exfil/run_scenario.sh dns baseline
 ## Kiểm chứng
 - **Tái dựng:** trên External
   `python3 lab/external/dns/reconstruct_dns.py /var/log/named/query.log --zone tunnel.lab`
-  → in SHA-256 mỗi phiên, so với `exfil/data/manifest.sha256`.
+  → in SHA-256 mỗi phiên. **So với SHA-256 mà client DNS in ra** (dòng
+  `[dns] sha256(du lieu da gui ...)`), **KHÔNG** so với `exfil/data/manifest.sha256`:
+  DNS giới hạn payload bằng `DNS_MAX_BYTES` (mặc định 2KB, vì 1MB ≈ 33k truy vấn)
+  nên chỉ gửi phần đầu → hash khác manifest của nguyên payload.
 - **block:** RPZ trả NXDOMAIN cho `tunnel.lab` (ngoài whitelist) ngay tại resolver →
   cả hai biến thể gần như 0 byte lọt. iptables chặn DNS gửi thẳng (53/853).
 - **ctrl:** entropy & độ dài tên lộ rõ → `compute_metrics.py` cột `dns_entropy_avg`,
@@ -44,3 +47,9 @@ alert dns any any -> any any (msg:"Lab - Possible DNS Tunneling"; dns.query;
 RPZ chặn cả hai biến thể **nhưng** cần whitelist đầy đủ. Tắt RPZ: jitter né ngưỡng
 tần suất, song độ dài và entropy vẫn bắt được. DoH qua cổng 443 vô hiệu lớp resolver.
 Luật `by_src` phải đặt ở interface **INT-NET** để nguồn là Victim (chặng b nguồn là resolver).
+
+**So sánh throughput giữa các kênh:** DNS chỉ gửi ~2KB còn HTTP/FTP ~1MB nên **không
+so throughput trực tiếp** (khác mẫu số). Muốn so ngang hàng: chạy cả 3 kênh ở **cùng
+một payload nhỏ** (vd 2KB — `python3 exfil/common/datagen.py --size-kb 2`), rồi mới
+sweep các kích thước lớn RIÊNG cho HTTP/FTP. Luôn tách *application-payload throughput*
+và *network throughput* (methodology mục 6).

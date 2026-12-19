@@ -59,12 +59,27 @@ fi
 log "[suricata] luat phat hien cho lab (dns.rules + http-ftp.rules)"
 install -D -m 0644 "$HERE/suricata/dns.rules"      /etc/suricata/rules/dns.rules
 install -D -m 0644 "$HERE/suricata/http-ftp.rules" /etc/suricata/rules/http-ftp.rules
-for rf in dns.rules http-ftp.rules; do
-  if ! grep -q "$rf" /etc/suricata/suricata.yaml 2>/dev/null; then
-    warn "them '$rf' vao muc rule-files trong /etc/suricata/suricata.yaml (xem README)."
-  fi
-done
-suricata -T -c /etc/suricata/suricata.yaml >/dev/null 2>&1 || warn "suricata -T canh bao - kiem tra cau hinh"
+
+# Tu dong them luat vao muc rule-files cua suricata.yaml (idempotent). Truoc day
+# chi canh bao -> de quen sua tay la Suricata KHONG nap luat, nhanh phat hien im lang.
+SURI_YAML=/etc/suricata/suricata.yaml
+if [[ -f "$SURI_YAML" ]]; then
+  # Sao luu mot lan truoc khi sua (khoi phuc duoc neu can).
+  [[ -f "${SURI_YAML}.exfil-lab.bak" ]] || cp -a "$SURI_YAML" "${SURI_YAML}.exfil-lab.bak"
+  # Dam bao co muc 'rule-files:' (mac dinh suricata.yaml da co; tao neu thieu).
+  grep -qE "^rule-files:" "$SURI_YAML" || printf '\nrule-files:\n' >> "$SURI_YAML"
+  for rf in dns.rules http-ftp.rules; do
+    if grep -qE "^[[:space:]]*-[[:space:]]+$rf[[:space:]]*$" "$SURI_YAML"; then
+      log "[suricata] '$rf' da co trong rule-files"
+    else
+      sed -i "/^rule-files:/a\\  - $rf" "$SURI_YAML"   # chen ngay sau dong rule-files:
+      log "[suricata] da them '$rf' vao rule-files cua suricata.yaml"
+    fi
+  done
+else
+  warn "khong thay $SURI_YAML - bo qua cau hinh Suricata (cai thu cong neu can)."
+fi
+suricata -T -c "$SURI_YAML" >/dev/null 2>&1 || warn "suricata -T canh bao - kiem tra cau hinh"
 systemctl enable suricata >/dev/null 2>&1 || true
 
 # --- 6. Che do ngan chan mac dinh: block -----------------------------------
